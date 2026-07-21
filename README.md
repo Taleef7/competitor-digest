@@ -47,6 +47,10 @@ The final Code node independently maps every proposed citation to an article fet
 4. Disable one feed and verify the workflow still completes from the remaining feeds.
 5. Confirm the public JSON still contains `REPLACE_WITH_YOUR_WEBHOOK` and no credential data.
 
+## AI-assistance record
+
+This project was developed with Codex. The redacted [build transcript](https://gist.github.com/Taleef7/a01560594b0be2cc20024038c9a893b9) records the prompts, architecture decisions, debugging, and verification performed during implementation.
+
 ## Assignment summary
 
 This workflow monitors AI-industry news, extracts 3–5 grounded takeaways, and delivers a readable weekly Slack digest. HTTP-plus-XML processing keeps source behavior explicit, while analysis and presentation are separated so the model cannot control Slack formatting. Google Gemini 3.5 Flash-Lite performs structured analysis; deterministic code validates citations and formats the final output. The workflow and documentation were prepared with Codex assistance.
