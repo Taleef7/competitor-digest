@@ -5,7 +5,7 @@ An n8n workflow that runs every Monday at 9:00 AM (`America/Indianapolis`), fetc
 ## Workflow
 
 - **Schedule Trigger** — Monday, 9:00 AM.
-- **HTTP Request + XML** — fetches and parses The Verge AI, TechCrunch AI, and VentureBeat AI. Each request has a 10-second timeout and continues when a feed fails.
+- **HTTP Request + XML** — fetches and parses MarkTechPost, TechCrunch AI, and VentureBeat AI. Each request has a 10-second timeout and continues when a feed fails.
 - **Code nodes** — normalize up to four recent articles per source, create a maximum 12-article corpus, validate citations, and format Slack Markdown. URL validation is compatible with n8n's Code-node sandbox.
 - **Google Gemini Chat Model** — `models/gemini-3.5-flash-lite` returns structured analysis only.
 - **Slack HTTP webhook** — posts the final formatted digest.
@@ -16,7 +16,7 @@ The workflow intentionally does not use n8n's RSS Read node: explicit HTTP and X
 
 | Source | Feed |
 | --- | --- |
-| The Verge AI | `https://www.theverge.com/rss/ai-artificial-intelligence/index.xml` |
+| MarkTechPost | `https://www.marktechpost.com/feed/` |
 | TechCrunch AI | `https://techcrunch.com/category/artificial-intelligence/feed/` |
 | VentureBeat AI | `https://venturebeat.com/category/ai/feed/` |
 
