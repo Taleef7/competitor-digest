@@ -13,7 +13,7 @@ The workflow deliberately uses HTTP Request + XML parsing, rather than n8n's RSS
 
 | Source | Feed URL |
 | --- | --- |
-| Google News | `https://blog.google/rss/` |
+| The Verge AI | `https://www.theverge.com/rss/ai-artificial-intelligence/index.xml` |
 | TechCrunch AI | `https://techcrunch.com/category/artificial-intelligence/feed/` |
 | VentureBeat AI | `https://venturebeat.com/category/ai/feed/` |
 
@@ -23,7 +23,7 @@ Each source is limited to four recent entries, each RSS excerpt is capped at 1,2
 
 1. In n8n, open **Workflows** and choose **Import from File**. Select `workflows/ai-powered-competitor-news-monitor.json`.
 2. Open **Google Gemini Chat Model**. Under **Credential to connect with**, create a **Google Gemini(PaLM) API** credential, then paste an API key created in [Google AI Studio](https://aistudio.google.com/apikey). The export deliberately contains no credential ID or API key.
-3. Confirm `models/gemini-2.5-flash` is available to your key. If the n8n selector lists a different free-tier Flash model instead, choose that model; retain the low temperature and output-token cap.
+3. Confirm `models/gemini-3.5-flash-lite` is available to your key. n8n loads the model list from your Gemini account; if it isn't listed, select the newest available Flash-Lite model and retain the low temperature and output-token cap.
 4. Open **Post digest to Slack (HTTP webhook)** and replace only `REPLACE_WITH_YOUR_WEBHOOK` in the URL with a newly generated incoming-webhook URL for `#ai-digest`. Keep the request method `POST` and JSON body field `text` unchanged.
 5. Save, use **Execute workflow** once to test it manually, verify a digest appears in `#ai-digest`, then activate/publish the workflow. The Schedule Trigger can be manually executed for testing even though it is scheduled weekly.
 

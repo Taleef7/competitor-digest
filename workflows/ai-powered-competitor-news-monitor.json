@@ -28,7 +28,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "https://blog.google/rss/",
+        "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
         "authentication": "none",
         "options": {
           "timeout": 10000,
@@ -43,7 +43,7 @@
         }
       },
       "id": "24a6fb75-2f03-46f9-9708-768982f8932d",
-      "name": "Fetch Google News RSS (HTTP)",
+      "name": "Fetch The Verge AI RSS (HTTP)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
@@ -130,7 +130,7 @@
         "options": {}
       },
       "id": "23d8e477-48e6-479b-95f2-8b5f178552dc",
-      "name": "Google feed returned XML?",
+      "name": "The Verge feed returned XML?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -212,7 +212,7 @@
         }
       },
       "id": "73cd5f50-9354-4f5a-958f-b4d2a44fd652",
-      "name": "Parse Google RSS XML",
+      "name": "Parse The Verge AI RSS XML",
       "type": "n8n-nodes-base.xml",
       "typeVersion": 1,
       "position": [
@@ -262,10 +262,10 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const source = { name: 'Google News', feedUrl: 'https://blog.google/rss/' };\nconst input = $input.first()?.json ?? {};\nconst asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];\nconst first = (value) => Array.isArray(value) ? value[0] : value;\nconst htmlToText = (value) => String(value ?? '')\n  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/gi, ' ')\n  .replace(/&amp;/gi, '&')\n  .replace(/&lt;/gi, '<')\n  .replace(/&gt;/gi, '>')\n  .replace(/\\s+/g, ' ')\n  .trim();\nconst validUrl = (value) => {\n  try {\n    const url = new URL(String(value ?? ''));\n    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';\n  } catch {\n    return '';\n  }\n};\nconst root = input.rss ?? input.feed;\nif (!root) {\n  return [{ json: { ...source, status: 'failed', error: String(input.error ?? input.statusMessage ?? 'Fetch, HTTP status, or XML parsing failed'), articles: [] } }];\n}\nconst channel = root.channel ?? root;\nconst entries = asArray(channel.item ?? root.entry);\nconst cutoff = Date.now() - (7 * 24 * 60 * 60 * 1000);\nconst articles = entries.map((entry) => {\n  const rawLink = first(entry.link);\n  const link = typeof rawLink === 'object' ? rawLink?.$?.href : rawLink;\n  const publishedRaw = first(entry.pubDate ?? entry.published ?? entry.updated ?? entry.date);\n  const publishedAt = new Date(String(publishedRaw ?? '')).getTime();\n  return {\n    source: source.name,\n    title: htmlToText(first(entry.title)),\n    url: validUrl(link),\n    publishedAt: Number.isFinite(publishedAt) ? new Date(publishedAt).toISOString() : '',\n    text: htmlToText(first(entry.content_encoded ?? entry['content:encoded'] ?? entry.content ?? entry.description ?? entry.summary)).slice(0, 1200),\n  };\n}).filter((article) => article.title && article.url && article.text && article.publishedAt && Date.parse(article.publishedAt) >= cutoff)\n  .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))\n  .slice(0, 4);\nreturn [{ json: { ...source, status: 'ok', articles } }];"
+        "jsCode": "const source = { name: 'The Verge AI', feedUrl: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' };\nconst input = $input.first()?.json ?? {};\nconst asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];\nconst first = (value) => {\n  const item = Array.isArray(value) ? value[0] : value;\n  return item && typeof item === 'object' && '_' in item ? item._ : item;\n};\nconst htmlToText = (value) => String(value ?? '')\n  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/gi, ' ')\n  .replace(/&amp;/gi, '&')\n  .replace(/&lt;/gi, '<')\n  .replace(/&gt;/gi, '>')\n  .replace(/\\s+/g, ' ')\n  .trim();\nconst validUrl = (value) => {\n  try {\n    const url = new URL(String(value ?? ''));\n    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';\n  } catch {\n    return '';\n  }\n};\nconst root = input.rss ?? input.feed;\nif (!root) {\n  return [{ json: { ...source, status: 'failed', error: String(input.error ?? input.statusMessage ?? 'Fetch, HTTP status, or XML parsing failed'), articles: [] } }];\n}\nconst channel = root.channel ?? root;\nconst entries = asArray(channel.item ?? root.entry);\nconst cutoff = Date.now() - (7 * 24 * 60 * 60 * 1000);\nconst articles = entries.map((entry) => {\n  const rawLink = first(entry.link);\n  const link = typeof rawLink === 'object' ? rawLink?.href ?? rawLink?.$?.href : rawLink;\n  const publishedRaw = first(entry.pubDate ?? entry.published ?? entry.updated ?? entry.date);\n  const publishedAt = new Date(String(publishedRaw ?? '')).getTime();\n  return {\n    source: source.name,\n    title: htmlToText(first(entry.title)),\n    url: validUrl(link),\n    publishedAt: Number.isFinite(publishedAt) ? new Date(publishedAt).toISOString() : '',\n    text: htmlToText(first(entry.content_encoded ?? entry['content:encoded'] ?? entry.content ?? entry.description ?? entry.summary)).slice(0, 1200),\n  };\n}).filter((article) => article.title && article.url && article.text && article.publishedAt && Date.parse(article.publishedAt) >= cutoff)\n  .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))\n  .slice(0, 4);\nreturn [{ json: { ...source, status: 'ok', articles } }];"
       },
       "id": "3c5cdbaa-336e-4df0-9199-28f5d8fc2aae",
-      "name": "Normalize Google feed",
+      "name": "Normalize The Verge AI feed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -306,7 +306,7 @@
         "mode": "append"
       },
       "id": "0f8b0d5e-0e97-48a3-8f6a-0d5456961259",
-      "name": "Merge Google + TechCrunch",
+      "name": "Merge The Verge + TechCrunch",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
@@ -396,7 +396,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-2.5-flash",
+        "modelName": "models/gemini-3.5-flash-lite",
         "options": {
           "temperature": 0.1,
           "maxOutputTokens": 1600
@@ -495,7 +495,7 @@
       "main": [
         [
           {
-            "node": "Fetch Google News RSS (HTTP)",
+            "node": "Fetch The Verge AI RSS (HTTP)",
             "type": "main",
             "index": 0
           },
@@ -512,11 +512,11 @@
         ]
       ]
     },
-    "Fetch Google News RSS (HTTP)": {
+    "Fetch The Verge AI RSS (HTTP)": {
       "main": [
         [
           {
-            "node": "Google feed returned XML?",
+            "node": "The Verge feed returned XML?",
             "type": "main",
             "index": 0
           }
@@ -545,18 +545,18 @@
         ]
       ]
     },
-    "Google feed returned XML?": {
+    "The Verge feed returned XML?": {
       "main": [
         [
           {
-            "node": "Parse Google RSS XML",
+            "node": "Parse The Verge AI RSS XML",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Normalize Google feed",
+            "node": "Normalize The Verge AI feed",
             "type": "main",
             "index": 0
           }
@@ -599,11 +599,11 @@
         ]
       ]
     },
-    "Parse Google RSS XML": {
+    "Parse The Verge AI RSS XML": {
       "main": [
         [
           {
-            "node": "Normalize Google feed",
+            "node": "Normalize The Verge AI feed",
             "type": "main",
             "index": 0
           }
@@ -632,11 +632,11 @@
         ]
       ]
     },
-    "Normalize Google feed": {
+    "Normalize The Verge AI feed": {
       "main": [
         [
           {
-            "node": "Merge Google + TechCrunch",
+            "node": "Merge The Verge + TechCrunch",
             "type": "main",
             "index": 0
           }
@@ -647,14 +647,14 @@
       "main": [
         [
           {
-            "node": "Merge Google + TechCrunch",
+            "node": "Merge The Verge + TechCrunch",
             "type": "main",
             "index": 1
           }
         ]
       ]
     },
-    "Merge Google + TechCrunch": {
+    "Merge The Verge + TechCrunch": {
       "main": [
         [
           {
